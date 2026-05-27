@@ -1,27 +1,54 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 const API_KEY = "17758ec8";
+const DEFAULT_SEARCH = "Avengers";
+
+const SAMPLE_MOVIES = [
+  {
+    imdbID: "tt0848228",
+    Title: "The Avengers",
+    Poster:
+      "https://m.media-amazon.com/images/M/MV5BMTk2NTY3NzI5Nl5BMl5BanBnXkFtZTcwOTYwNTk3Mw@@._V1_SX300.jpg",
+  },
+  {
+    imdbID: "tt4154756",
+    Title: "Avengers: Infinity War",
+    Poster:
+      "https://m.media-amazon.com/images/M/MV5BMjMxNjY2NjYzNl5BMl5BanBnXkFtZTgwNzY1NzQ3NzM@._V1_SX300.jpg",
+  },
+  {
+    imdbID: "tt4154796",
+    Title: "Avengers: Endgame",
+    Poster:
+      "https://m.media-amazon.com/images/M/MV5BMTc5OTc0MzYwNF5BMl5BanBnXkFtZTgwODk5OTQ3NzM@._V1_SX300.jpg",
+  },
+];
 
 function App() {
   const [search, setSearch] = useState("");
   const [query, setQuery] = useState("");
-  const [movies, setMovies] = useState([]);
+  const [movies, setMovies] = useState(SAMPLE_MOVIES);
   const [selectedMovie, setSelectedMovie] = useState(null);
   const [loading, setLoading] = useState(false);
 
  
-  const handleSearch = () => {
-    if (search.trim() === "") return;
+  const fetchMovies = (term) => {
+    const trimmedTerm = term.trim();
+    if (trimmedTerm === "") return;
 
     setLoading(true);
-    setQuery(search);
+    setQuery(trimmedTerm);
 
-    fetch(`https://www.omdbapi.com/?apikey=${API_KEY}&s=${search}`)
+    fetch(`https://www.omdbapi.com/?apikey=${API_KEY}&s=${trimmedTerm}`)
       .then((res) => res.json())
       .then((data) => {
         setMovies(data.Search || []);
         setLoading(false);
       });
+  };
+
+  const handleSearch = () => {
+    fetchMovies(search);
   };
 
   const getMovieDetails = (id) => {
@@ -35,7 +62,10 @@ function App() {
       });
   };
 
-  
+  useEffect(() => {
+    fetchMovies(DEFAULT_SEARCH);
+  }, []);
+
   if (selectedMovie) {
     return (
       <div className="container">
